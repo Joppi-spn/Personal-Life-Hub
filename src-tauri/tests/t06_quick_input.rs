@@ -220,6 +220,87 @@ fn missing_title_is_reported() {
 }
 
 #[test]
+fn chinese_number_times_are_supported() {
+    // 中文数字小时：识别出的时间词不能残留在标题里。
+    let result = parse_at("2026-12-07", "我十点要复习英语单词");
+    assert_eq!(result.start_time.as_deref(), Some("10:00"));
+    assert_eq!(result.title.as_deref(), Some("我要复习英语单词"));
+    assert_missing(&result, "执行日期");
+
+    // 时段 + 中文数字 + 「半」。
+    let result = parse_at("2026-12-07", "明天下午三点半复习英语单词");
+    assert_eq!(result.date.as_deref(), Some("2026-12-08"));
+    assert_eq!(result.start_time.as_deref(), Some("15:30"));
+    assert_eq!(result.title.as_deref(), Some("复习英语单词"));
+
+    // 时段 + 中文数字 + 中文时长。
+    let result = parse_at("2026-12-07", "后天晚上八点跑步半小时");
+    assert_eq!(result.date.as_deref(), Some("2026-12-09"));
+    assert_eq!(result.start_time.as_deref(), Some("20:00"));
+    assert_eq!(result.duration_minutes, Some(30));
+    assert_eq!(result.title.as_deref(), Some("跑步"));
+
+    // 只有时段词：不臆造钟点，提示补充。
+    let result = parse_at("2026-12-07", "下午整理笔记");
+    assert_eq!(result.start_time, None);
+    assert_eq!(result.title.as_deref(), Some("整理笔记"));
+    assert_missing(&result, "开始时间");
+    assert_warning_contains(&result, "下午");
+
+    // 中午十二点按 12:00 解释。
+    let result = parse_at("2026-12-07", "每天中午十二点吃饭");
+    assert_eq!(result.start_time.as_deref(), Some("12:00"));
+    let title = result.title.unwrap_or_default();
+    assert!(!title.contains("十二点"), "标题仍残留时间词：{title}");
+    assert!(title.contains("吃饭"), "标题不应被清空：{title}");
+}
+
+#[test]
+fn chinese_number_clock_forms_are_supported() {
+    for (raw, time) in [
+        ("九点半 复习", "09:30"),
+        ("八点一刻 复习", "08:15"),
+        ("十二点三刻 复习", "12:45"),
+        ("十点钟 复习", "10:00"),
+        ("凌晨一点 复习", "01:00"),
+        ("早上七点 复习", "07:00"),
+        ("傍晚六点 复习", "18:00"),
+        ("夜里十一点 复习", "23:00"),
+        ("下午三点 复习", "15:00"),
+        ("中午一点 复习", "13:00"),
+    ] {
+        let result = parse_at("2026-12-07", raw);
+        assert_eq!(result.start_time.as_deref(), Some(time), "输入：{raw}");
+        assert_eq!(result.title.as_deref(), Some("复习"), "输入：{raw}");
+    }
+
+    // 中文数字时长。
+    let result = parse_at("2026-12-07", "复习 三刻钟");
+    assert_eq!(result.duration_minutes, Some(45));
+    assert_eq!(result.title.as_deref(), Some("复习"));
+}
+
+#[test]
+fn arabic_and_chinese_numbers_are_equivalent() {
+    let arabic = parse_at("2026-12-07", "12点复习");
+    let chinese = parse_at("2026-12-07", "十二点复习");
+    assert_eq!(arabic.start_time.as_deref(), Some("12:00"));
+    assert_eq!(chinese.start_time.as_deref(), Some("12:00"));
+    assert_eq!(arabic.title.as_deref(), Some("复习"));
+    assert_eq!(chinese.title.as_deref(), Some("复习"));
+
+    // 既有阿拉伯数字行为不回归。
+    let result = parse_at("2026-12-07", "明天 下午2点 复习");
+    assert_eq!(result.start_time.as_deref(), Some("14:00"));
+    let result = parse_at("2026-12-07", "明天 9点半 复习");
+    assert_eq!(result.start_time.as_deref(), Some("09:30"));
+    // 「十分钟」是时长，不能被当成十点钟。
+    let result = parse_at("2026-12-07", "复习 十分钟");
+    assert_eq!(result.start_time, None);
+    assert_eq!(result.duration_minutes, Some(10));
+}
+
+#[test]
 fn invalid_base_date_is_rejected() {
     let error = parse_with_base_date("明天 复习", "2026-13-01").unwrap_err();
     assert_eq!(error.code(), "VALIDATION_ERROR");

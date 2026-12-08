@@ -180,7 +180,8 @@ export const useTimerStore = defineStore("timer", () => {
   async function openPanel() {
     panelOpen.value = true;
     await Promise.all([refresh(), loadHistory(), loadTotals()]);
-    ensureReferences();
+    // 学习方向、项目与阶段可能在应用运行期间新建，每次打开都重新读取，避免旧列表残留。
+    void ensureReferences(true);
   }
 
   function togglePanel() {
@@ -200,7 +201,8 @@ export const useTimerStore = defineStore("timer", () => {
     startOpen.value = true;
     actionError.value = "";
     panelOpen.value = false;
-    await Promise.all([refresh(), ensureReferences()]);
+    // 强制刷新：应用运行期间新建的学习方向、项目或阶段必须能立刻出现在下拉里。
+    await Promise.all([refresh(), ensureReferences(true)]);
   }
 
   function closeStart() {
