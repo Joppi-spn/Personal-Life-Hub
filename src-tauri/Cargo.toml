@@ -1,6 +1,6 @@
 [package]
 name = "personal-life-hub"
-version = "1.0.0"
+version = "1.0.1"
 description = "Personal Life Hub - 本地个人生活与时间管理工具"
 authors = ["Personal Life Hub"]
 edition = "2021"
