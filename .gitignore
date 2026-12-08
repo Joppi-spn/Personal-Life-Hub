@@ -1,0 +1,69 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-ssr/
+*.local
+src-tauri/target/
+**/target/
+src-tauri/bundle/
+bundle/
+
+# 日志
+logs/
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 本机数据库与运行时数据
+*.db
+*.db-wal
+*.db-shm
+*.db3
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+data/
+backups/
+*.backup
+*.bak
+
+# 测试证据与本地分享包
+.screenshots/
+.trae-html-share-packages/
+
+# 含本机路径、真实任务内容的验收报告（原件保留在本地，不入库）
+C_DISK_MIGRATION_REPORT_*.md
+Personal_Life_Hub_Final_Acceptance_Report.md
+Personal_Life_Hub_T[0-9][0-9]_Delivery_Report.md
+
+# 设计文档与协作指令（原件保留在本地，不入库）
+AGENTS.md
+产品需求文档.md
+Personal_Life_Hub_Stage_[2-5]_*.md
+
+# 私有环境变量与凭据
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+credentials*
+secrets*
+
+# 编辑器与系统文件
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Personal Life Hub 主题令牌
+ * 依据阶段四 UI/UX 设计：白色表面 + 淡紫背景 + 主题紫强调色。
+ * 所有组件统一引用语义化变量，不在页面中硬编码颜色。
+ */
+@theme inline {
+  --font-sans:
+    "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    system-ui, -apple-system, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* 页面背景：浅紫白 */
+  --background: #f7f5fc;
+  /* 主要文字：深灰紫 */
+  --foreground: #292536;
+  /* 内容表面：纯白 */
+  --card: #ffffff;
+  --card-foreground: #292536;
+  --popover: #ffffff;
+  --popover-foreground: #292536;
+  /* 主题紫 */
+  --primary: #7958d6;
+  --primary-foreground: #ffffff;
+  /* 淡紫选中背景 */
+  --secondary: #eee9fc;
+  --secondary-foreground: #4c3d80;
+  --muted: #f1eef9;
+  /* 辅助灰 */
+  --muted-foreground: #8d899b;
+  --accent: #eee9fc;
+  --accent-foreground: #5c43a8;
+  --destructive: #d95757;
+  --destructive-foreground: #ffffff;
+  --success: #3d9a6a;
+  --warning: #d99a35;
+  --border: #e8e3f4;
+  --input: #e8e3f4;
+  --ring: #7958d6;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+  }
+
+  /* 桌面应用禁止整页选中拖拽带来的意外滚动条 */
+  #app {
+    overflow: hidden;
+  }
+}

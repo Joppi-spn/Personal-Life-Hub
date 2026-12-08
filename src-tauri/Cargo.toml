@@ -1,0 +1,37 @@
+[package]
+name = "personal-life-hub"
+version = "1.0.0"
+description = "Personal Life Hub - 本地个人生活与时间管理工具"
+authors = ["Personal Life Hub"]
+edition = "2021"
+
+[lib]
+# `_lib` 后缀用于避免 Windows 上 lib 与 bin 名称冲突
+name = "personal_life_hub_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# tray-icon 为 T01 所需的系统托盘能力
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# T02 数据层：SQLx + SQLite，使用内置 SQLite 与运行时查询（不依赖编译期 DATABASE_URL）
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
