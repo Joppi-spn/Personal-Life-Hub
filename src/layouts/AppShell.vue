@@ -197,6 +197,12 @@ function handleQuickConfirm(result: QuickParseResult) {
   void ensureReferences();
 }
 
+function handleScheduleImported(count: number) {
+  quickOpen.value = false;
+  showNotice(`已导入 ${count} 项日程，正在刷新首页与日程页。`);
+  appStore.notifyTasksChanged();
+}
+
 async function handleQuickSubmit(payload: TaskPanelSubmit) {
   saving.value = true;
   saveError.value = "";
@@ -313,6 +319,7 @@ async function handleQuickSubmit(payload: TaskPanelSubmit) {
           class="absolute right-4 top-[calc(100%+6px)] z-30"
           @close="closeQuickInput"
           @confirm="handleQuickConfirm"
+          @imported="handleScheduleImported"
         />
 
         <div

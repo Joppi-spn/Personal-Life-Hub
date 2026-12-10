@@ -425,6 +425,41 @@ export interface QuickParseResult {
   warnings: string[];
 }
 
+/** 粘贴时间表预览中的一个时间块，字段对应 Rust `ScheduleItem`。 */
+export interface ScheduleImportItem {
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  title: string;
+  note: string;
+  lineNumber: number;
+  rawLine: string;
+  /** 同一天已有标题、开始时间与时长都相同的任务。 */
+  duplicate: boolean;
+}
+
+/** 疑似时间块但需要用户修正的行。 */
+export interface ScheduleImportError {
+  lineNumber: number;
+  rawLine: string;
+  message: string;
+}
+
+export interface SchedulePreview {
+  date: string;
+  items: ScheduleImportItem[];
+  errors: ScheduleImportError[];
+  totalMinutes: number;
+}
+
+/** 用户确认后提交的一项日程：时长由起止时间在 Rust 端重新计算。 */
+export interface ScheduleImportCommitItem {
+  startTime: string;
+  endTime: string;
+  title: string;
+  note: string | null;
+}
+
 /**
  * 快速输入带入统一编辑面板时的初始值。
  * 只是界面层草稿，不写入数据库，也不改变任务字段语义。

@@ -26,6 +26,8 @@ import type {
   RecoveryResolutionInput,
   Reminder,
   ReminderInput,
+  ScheduleImportCommitItem,
+  SchedulePreview,
   StatsQuery,
   StatsRecordList,
   StatsRecordsQuery,
@@ -253,6 +255,23 @@ export function dashboardGetSummary(date: string): Promise<DashboardSummary> {
 /** `baseDate` 传用户电脑本地日期，相对日期以它为基准。 */
 export function quickParseInput(text: string, baseDate: string): Promise<QuickParseResult> {
   return call<QuickParseResult>("quick_parse_input", { text, baseDate });
+}
+
+// ---------------------------------------------------------------------------
+// 粘贴时间表：整段文本本地解析，确认后一次事务保存。
+// ---------------------------------------------------------------------------
+
+/** 解析整段日程并标记同一天已存在的时间块；不写数据库。 */
+export function scheduleImportPreview(text: string, date: string): Promise<SchedulePreview> {
+  return call<SchedulePreview>("schedule_import_preview", { text, date });
+}
+
+/** 保存用户勾选并修改后的日程。 */
+export function scheduleImportCommit(
+  date: string,
+  items: ScheduleImportCommitItem[],
+): Promise<Task[]> {
+  return call<Task[]>("schedule_import_commit", { date, items });
 }
 
 // ---------------------------------------------------------------------------

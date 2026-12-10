@@ -2,6 +2,7 @@ pub mod db;
 mod commands;
 pub mod quick_input;
 mod reminder_scheduler;
+pub mod schedule_import;
 mod tray;
 
 use tauri::{Manager, WindowEvent};
@@ -96,6 +97,8 @@ pub fn run() {
             commands::recurrence_set_active,
             commands::dashboard_get_summary,
             commands::quick_parse_input,
+            commands::schedule_import_preview,
+            commands::schedule_import_commit,
             commands::timer_start,
             commands::timer_pause,
             commands::timer_resume,

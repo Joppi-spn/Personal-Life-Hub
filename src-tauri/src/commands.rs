@@ -17,6 +17,7 @@ use crate::db::{
     AppError, Db,
 };
 use crate::quick_input::{self, QuickParseResult};
+use crate::schedule_import::{self, ScheduleImportItem, SchedulePreview};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -359,6 +360,28 @@ pub async fn dashboard_get_summary(
 #[tauri::command]
 pub fn quick_parse_input(text: String, base_date: String) -> Result<QuickParseResult, AppError> {
     quick_input::parse_with_base_date(&text, &base_date)
+}
+
+// ---------------------------------------------------------------------------
+// 粘贴时间表：整段文本本地解析，用户确认后一次事务保存。
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+pub async fn schedule_import_preview(
+    db: State<'_, Db>,
+    text: String,
+    date: String,
+) -> Result<SchedulePreview, AppError> {
+    schedule_import::preview(db.pool(), &text, &date).await
+}
+
+#[tauri::command]
+pub async fn schedule_import_commit(
+    db: State<'_, Db>,
+    date: String,
+    items: Vec<ScheduleImportItem>,
+) -> Result<Vec<Task>, AppError> {
+    schedule_import::commit(db.pool(), &date, items).await
 }
 
 // ---------------------------------------------------------------------------

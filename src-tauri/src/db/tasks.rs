@@ -64,6 +64,84 @@ pub async fn create(pool: &SqlitePool, input: TaskCreateInput) -> Result<Task, A
     get(pool, &id).await
 }
 
+/// 批量创建任务：先完成与单条创建完全一致的校验，再在同一事务中写入。
+/// 任意一条写入失败都会整体回滚，避免只导入半份日程。
+pub async fn create_many(
+    pool: &SqlitePool,
+    inputs: Vec<TaskCreateInput>,
+) -> Result<Vec<Task>, AppError> {
+    if inputs.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let mut prepared = Vec::with_capacity(inputs.len());
+    for input in inputs {
+        let title = require_text(&input.title, "任务标题")?;
+        validate_schedule(
+            input.scheduled_start_at.as_deref(),
+            input.estimated_duration_minutes,
+        )?;
+        validate_recurrence_pair(
+            input.recurrence_rule_id.as_deref(),
+            input.occurrence_date.as_deref(),
+        )?;
+        validate_links(
+            pool,
+            input.category_id.as_deref(),
+            input.learning_topic_id.as_deref(),
+            input.project_id.as_deref(),
+            input.project_phase_id.as_deref(),
+        )
+        .await?;
+        prepared.push((title, input));
+    }
+
+    let mut transaction = pool.begin().await?;
+    let mut ids = Vec::with_capacity(prepared.len());
+
+    for (title, input) in prepared {
+        let id = new_id();
+        let now = now_iso();
+
+        sqlx::query(
+            "INSERT INTO tasks \
+             (id, title, description, status, category_id, learning_topic_id, project_id, \
+              project_phase_id, due_date, scheduled_start_at, estimated_duration_minutes, \
+              recurrence_rule_id, occurrence_date, sort_order, created_at, updated_at, completed_at) \
+             VALUES (?, ?, ?, 'todo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+        )
+        .bind(&id)
+        .bind(&title)
+        .bind(optional_text(input.description.as_deref()))
+        .bind(optional_text(input.category_id.as_deref()))
+        .bind(optional_text(input.learning_topic_id.as_deref()))
+        .bind(optional_text(input.project_id.as_deref()))
+        .bind(optional_text(input.project_phase_id.as_deref()))
+        .bind(optional_text(input.due_date.as_deref()))
+        .bind(optional_text(input.scheduled_start_at.as_deref()))
+        .bind(input.estimated_duration_minutes)
+        .bind(optional_text(input.recurrence_rule_id.as_deref()))
+        .bind(optional_text(input.occurrence_date.as_deref()))
+        .bind(input.sort_order.unwrap_or(0))
+        .bind(&now)
+        .bind(&now)
+        .execute(&mut *transaction)
+        .await
+        .map_err(AppError::from_write)?;
+
+        ids.push(id);
+    }
+
+    transaction.commit().await?;
+
+    let mut created = Vec::with_capacity(ids.len());
+    for id in ids {
+        created.push(get(pool, &id).await?);
+    }
+
+    Ok(created)
+}
+
 pub async fn get(pool: &SqlitePool, id: &str) -> Result<Task, AppError> {
     sqlx::query_as::<_, Task>(&format!("SELECT {TASK_COLUMNS} FROM tasks WHERE id = ?"))
         .bind(id)
